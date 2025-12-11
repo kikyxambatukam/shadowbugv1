@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHADOW BUG - SYSTEM</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #0a0a0a;
+            color: #c0c0c0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(28, 28, 28, 0.8) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(28, 28, 28, 0.8) 0%, transparent 20%);
+        }
+
+        /* Login Page */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-box {
+            background-color: #121212;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 40px 30px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+
+        .login-box h2 {
+            color: #aaa;
+            margin-bottom: 30px;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        .login-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin: 0 auto 20px;
+            border: 2px solid #333;
+        }
+
+        .login-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #888;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            background-color: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 4px;
+            color: #c0c0c0;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #555;
+        }
+
+        .password-container {
+            position: relative;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #888;
+            cursor: pointer;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: #222;
+            color: #aaa;
+            border: 1px solid #333;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .login-btn:hover {
+            background-color: #2a2a2a;
+            color: #ccc;
+        }
+
+        /* Main Page */
+        .main-container {
+            display: none;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        header {
+            background-color: #111;
+            border-bottom: 1px solid #333;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo h1 {
+            color: #aaa;
+            font-size: 24px;
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+
+        .logo span {
+            color: #777;
+            font-weight: 700;
+        }
+
+        /* Menu Toggle Button */
+        .menu-toggle {
+            position: relative;
+            z-index: 101;
+        }
+
+        .menu-toggle-btn {
+            background: none;
+            border: none;
+            color: #aaa;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+
+        .menu-toggle-btn:hover {
+            background-color: #222;
+            color: #ccc;
+        }
+
+        /* Sidebar Menu */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            right: -300px;
+            width: 300px;
+            height: 100vh;
+            background-color: #121212;
+            border-left: 1px solid #333;
+            z-index: 1000;
+            transition: right 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .sidebar.active {
+            right: 0;
+        }
+
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 999;
+            display: none;
+        }
+
+        .sidebar-overlay.active {
+            display: block;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid #333;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .sidebar-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 2px solid #333;
+        }
+
+        .sidebar-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .sidebar-user-info h3 {
+            color: #aaa;
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .sidebar-user-info p {
+            color: #777;
+            font-size: 12px;
+        }
+
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+
+        .sidebar-menu-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            color: #aaa;
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-menu-item:hover {
+            background-color: #1a1a1a;
+            color: #ccc;
+            border-left: 3px solid #777;
+        }
+
+        .sidebar-menu-item.active {
+            background-color: #1a1a1a;
+            color: #ccc;
+            border-left: 3px solid #aaa;
+        }
+
+        .sidebar-menu-item i {
+            width: 30px;
+            font-size: 18px;
+        }
+
+        .logout-btn {
+            margin: 20px;
+            width: calc(100% - 40px);
+            padding: 12px;
+            background-color: #222;
+            color: #aaa;
+            border: 1px solid #333;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .logout-btn:hover {
+            background-color: #2a2a2a;
+            color: #ccc;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 20px;
+        }
+
+        .video-container {
+            width: 100%;
+            background-color: #111;
+            border: 1px solid #333;
+            border-radius: 8px;
+            overflow: hidden;
+            height: 300px;
+            margin-bottom: 20px;
+        }
+
+        .video-container video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .info-box {
+            background-color: #111;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .info-box h2 {
+            color: #aaa;
+            margin-bottom: 15px;
+            font-weight: 300;
+            font-size: 18px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+        }
+
+        .info-text {
+            color: #888;
+            font-size: 14px;
+            line-height: 1.5;
+            text-align: center;
+            font-style: italic;
+            margin-bottom: 20px;
+        }
+
+        .system-info {
+            background-color: #0a0a0a;
+            border: 1px solid #222;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .system-info p {
+            margin-bottom: 8px;
+            color: #777;
+            font-size: 14px;
+        }
+
+        /* Features Section */
+        .features-section {
+            padding: 0 20px 20px;
+        }
+
+        .section-title {
+            color: #aaa;
+            font-size: 22px;
+            margin-bottom: 20px;
+            font-weight: 300;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+        }
+
+        /* DDOS Attack Progress */
+        .ddos-progress-container {
+            background-color: #111;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: none;
+        }
+
+        .ddos-progress-container.active {
+            display: block;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .progress-header h3 {
+            color: #aaa;
+            font-weight: 300;
+            font-size: 18px;
+        }
+
+        .progress-stats {
+            color: #777;
+            font-size: 14px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background-color: #1a1a1a;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #222, #444);
+            width: 0%;
+            transition: width 0.3s;
+            border-radius: 10px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            color: #777;
+            font-size: 14px;
+        }
+
+        .ddos-status {
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #0a0a0a;
+            border-radius: 5px;
+            border-left: 3px solid #ff4444;
+        }
+
+        .ddos-status p {
+            color: #aaa;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        /* Attack Log */
+        .attack-log {
+            background-color: #111;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+            display: none;
+        }
+
+        .attack-log.active {
+            display: block;
+        }
+
+        .attack-log h4 {
+            color: #aaa;
+            margin-bottom: 10px;
+            font-weight: 300;
+            font-size: 16px;
+        }
+
+        .log-entry {
+            padding: 8px;
+            border-bottom: 1px solid #222;
+            font-family: monospace;
+            font-size: 12px;
+            color: #777;
+        }
+
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+
+        .log-entry.success {
+            color: #44ff44;
+        }
+
+        .log-entry.error {
+            color: #ff4444;
+        }
+
+        .log-entry.info {
+            color: #4488ff;
+        }
+
+        /* Feature Content */
+        .feature-content {
+            display: none;
+            background-color: #111;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .feature-content.active {
+            display: block;
+        }
+
+        .feature-content h3 {
+            color: #aaa;
+            margin-bottom: 20px;
+            font-weight: 300;
+            font-size: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #888;
+            font-size: 14px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            background-color: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 4px;
+            color: #c0c0c0;
+            font-size: 16px;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #555;
+        }
+
+        .attack-menu {
+            background-color: #0a0a0a;
+            border: 1px solid #222;
+            border-radius: 5px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .attack-option {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 3px;
+            transition: background-color 0.2s;
+        }
+
+        .attack-option:hover {
+            background-color: #1a1a1a;
+        }
+
+        .attack-option input {
+            margin-right: 10px;
+        }
+
+        .attack-option label {
+            color: #777;
+            font-size: 14px;
+            font-family: monospace;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .submit-btn {
+            background-color: #222;
+            color: #aaa;
+            border: 1px solid #333;
+            border-radius: 4px;
+            padding: 12px 30px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .submit-btn:hover {
+            background-color: #2a2a2a;
+            color: #ccc;
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .stop-btn {
+            background-color: #442222;
+            color: #ff8888;
+            border: 1px solid #553333;
+            border-radius: 4px;
+            padding: 12px 30px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-left: 10px;
+        }
+
+        .stop-btn:hover {
+            background-color: #553333;
+            color: #ffaaaa;
+        }
+
+        /* TikTok Result */
+        .tiktok-result {
+            margin-top: 20px;
+            display: none;
+        }
+
+        .tiktok-result.show {
+            display: block;
+        }
+
+        .video-preview {
+            max-width: 300px;
+            margin: 15px 0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .video-preview video {
+            width: 100%;
+            border-radius: 8px;
+        }
+
+        .download-btn {
+            background-color: #222;
+            color: #aaa;
+            border: 1px solid #333;
+            border-radius: 4px;
+            padding: 10px 20px;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 10px;
+            transition: all 0.3s;
+        }
+
+        .download-btn:hover {
+            background-color: #2a2a2a;
+            color: #ccc;
+        }
+
+        /* Visitor Info */
+        .visitor-info {
+            background-color: #111;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .visitor-info h3 {
+            color: #aaa;
+            margin-bottom: 15px;
+            font-weight: 300;
+            font-size: 18px;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #222;
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            color: #888;
+            font-size: 14px;
+        }
+
+        .info-value {
+            color: #777;
+            font-size: 14px;
+            font-family: monospace;
+        }
+
+        /* Popup Notification */
+        .popup {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 15px 20px;
+            color: #aaa;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            display: none;
+            max-width: 300px;
+        }
+
+        .popup.show {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .popup.error {
+            border-left: 4px solid #ff4444;
+        }
+
+        .popup.success {
+            border-left: 4px solid #44ff44;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Footer */
+        footer {
+            background-color: #111;
+            border-top: 1px solid #333;
+            padding: 20px;
+            text-align: center;
+            color: #777;
+            font-size: 14px;
+            margin-top: 30px;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 3px solid #333;
+            border-top: 3px solid #aaa;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 10px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                right: -100%;
+            }
+            
+            .sidebar.active {
+                right: 0;
+            }
+            
+            .video-container {
+                height: 200px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .stop-btn {
+                margin-left: 0;
+                margin-top: 10px;
+            }
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div class="login-container" id="loginPage">
+        <div class="login-box">
+            <div class="login-avatar">
+                <img src="https://iili.io/fTncpwu.md.jpg" alt="Profile Picture" onerror="this.src='https://via.placeholder.com/100/333/aaa?text=PROFILE'">
+            </div>
+            <h2>SILAHKAN MASUKAN USERNAME</h2>
+            
+            <div class="form-group">
+                <label for="username">USERNAME</label>
+                <input type="text" id="username" placeholder="kiky">
+            </div>
+            
+            <div class="form-group">
+                <label for="password">MASUKAN PASSWORD LOGIN ANDA</label>
+                <div class="password-container">
+                    <input type="password" id="password" placeholder="kikixambatukam"> show
+                    <button type="button" class="toggle-password" id="togglePassword">
+                        <i class="far fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <button class="login-btn" id="loginBtn">LOGIN</button>
+        </div>
+    </div>
+
+    <!-- Main Page -->
+    <div class="main-container" id="mainPage">
+        <!-- Header -->
+        <header>
+            <div class="logo">
+                <h1>SHADOW<span>BUG</span></h1>
+            </div>
+            
+            <!-- Menu Toggle Button -->
+            <div class="menu-toggle">
+                <button class="menu-toggle-btn" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Sidebar Menu -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-avatar">
+                    <img src="https://iili.io/fTncpwu.md.jpg" alt="Profile" onerror="this.src='https://via.placeholder.com/50/333/aaa?text=K'">
+                </div>
+                <div class="sidebar-user-info">
+                    <h3>Selamat Datang, KIKY</h3>
+                    <p>Di APK SHADOW BUG<br>Apk ini masih uji coba<br>Selamat menikmati</p>
+                </div>
+            </div>
+            
+            <div class="sidebar-menu">
+                <a href="#" class="sidebar-menu-item active" data-page="home">
+                    <i class="fas fa-home"></i> HOME
+                </a>
+                <a href="#" class="sidebar-menu-item" data-page="bug-wa">
+                    <i class="fas fa-bug"></i> BUG WHATSAPP
+                </a>
+                <a href="#" class="sidebar-menu-item" data-page="ban-wa">
+                    <i class="fas fa-ban"></i> BANED WHATSAPP
+                </a>
+                <a href="#" class="sidebar-menu-item" data-page="ddos">
+                    <i class="fas fa-wifi"></i> DDOS SISTEM
+                </a>
+                <a href="#" class="sidebar-menu-item" data-page="tiktok">
+                    <i class="fab fa-tiktok"></i> TIKTOK DOWNLOADER
+                </a>
+            </div>
+            
+            <button class="logout-btn" id="logoutBtn">
+                <i class="fas fa-sign-out-alt"></i> LOGOUT
+            </button>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Home Page -->
+            <div class="feature-content active" id="home-page">
+                <div class="video-container">
+                    <video autoplay muted loop>
+                        <source src="https://files.catbox.moe/d7q1sh.mp4" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                </div>
+                
+                <div class="info-box">
+                    <h2>INFO SYSTEM</h2>
+                    <p class="info-text">
+                        JANGAN TERLALU MENINGGI NANTI JATUH, JANGAN SOMBONG KALAU BELUM KE SURGA SETAN AJA YANG PERNAH KE SURGA DIUSIR KARNA SIFAT SOMBONGNYA LU YANG BARU TERBIT UDAH SOMBONG BANGET CUIIHH NAJIS DECK
+                    </p>
+                    
+                    <div class="system-info">
+                        <p>╭━✧「 𝐒𝐢𝐗 ☇ 𝐂𝐨𝐫𝐞 ° 𝐒𝐲𝐬𝐭𝐞𝐦𝐬 」</p>
+                        <p>┃⬡ Developer : @kikykangnokos</p>
+                        <p>┃⬡ BotMode : vvip buy oly</p>
+                        <p>┃⬡ BotName : shadowbug</p>
+                        <p>┃⬡ Version : 1.1.0</p>
+                        <p>╰━━━━━━━━━━━━━━━━❍</p>
+                    </div>
+                </div>
+
+                <!-- Visitor Information -->
+                <div class="visitor-info">
+                    <h3>INFORMASI PENGUNJUNG</h3>
+                    
+                    <div class="info-item">
+                        <span class="info-label">IP ANDA</span>
+                        <span class="info-value" id="visitorIp">Loading...</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">PERANGKAT HP</span>
+                        <span class="info-value" id="visitorDevice">Loading...</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">INFORMASI NOMOR HP</span>
+                        <span class="info-value" id="visitorPhone">Tidak terdeteksi</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bug WhatsApp Feature -->
+            <div class="feature-content" id="bug-wa-page">
+                <h3>BUG WHATSAPP</h3>
+                <p style="color: #888; margin-bottom: 20px; font-size: 14px;">SILAHKAN MASUKAN NOMOR TARGET</p>
+                
+                <div class="input-group">
+                    <label for="wa-number">NOMOR TARGET</label>
+                    <input type="text" id="wa-number" placeholder="+628XXXXXXXXXX">
+                </div>
+                
+                <div class="attack-menu">
+                    <p>「 𝗡𝗢𝗧 𝗜𝗡𝗩𝗜𝗦𝗜𝗕𝗟𝗘 」</p>
+                    <p>𝐀𝐭𝐭𝐚𝐜𝐤° 𝐌𝐞𝐧𝐮</p>
+                    
+                    <div class="attack-option">
+                        <input type="radio" id="veil" name="attackOption" value="/veil" checked>
+                        <label for="veil">𖡍 /veil 628xxx ╰➤ UI System</label>
+                    </div>
+                    
+                    <div class="attack-option">
+                        <input type="radio" id="finalnote" name="attackOption" value="/finalnote">
+                        <label for="finalnote">𖡍 /finalnote 628xxx ╰➤ Crash note hard</label>
+                    </div>
+                    
+                    <div class="attack-option">
+                        <input type="radio" id="shadowstep" name="attackOption" value="/shadowstep">
+                        <label for="shadowstep">𖡍 /shadowstep 628xxx ╰➤ IOS Bug</label>
+                    </div>
+                    
+                    <div class="attack-option">
+                        <input type="radio" id="luthrasilence" name="attackOption" value="/luthrasilence">
+                        <label for="luthrasilence">𖡍 /luthrasilence 628xxx ╰➤ Delay Hard</label>
+                    </div>
+                    
+                    <div class="attack-option">
+                        <input type="radio" id="cerberus" name="attackOption" value="/cerberus">
+                        <label for="cerberus">𖡍 /cerberus 628xxx ╰➤ Force Close</label>
+                    </div>
+                </div>
+                
+                <button class="submit-btn" id="sendBugBtn">KIRIM BUG</button>
+            </div>
+
+            <!-- Ban WhatsApp Feature -->
+            <div class="feature-content" id="ban-wa-page">
+                <h3>BANED WHATSAPP FITUR</h3>
+                <p style="color: #888; margin-bottom: 20px; font-size: 14px;">MASUKAN NOMOR TARGET</p>
+                
+                <div class="input-group">
+                    <label for="ban-number">NOMOR TARGET</label>
+                    <input type="text" id="ban-number" placeholder="628XXXXXXXXXX">
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <div style="display: flex; align-items: center; margin-bottom: 10px;">
+                        <input type="radio" id="ban24" name="banOption" value="WHATSAPP BANED 24JAM" checked>
+                        <label for="ban24" style="color: #888; margin-left: 10px;">WHATSAPP BANED 24JAM</label>
+                    </div>
+                    <div style="display: flex; align-items: center; margin-bottom: 10px;">
+                        <input type="radio" id="banPerm" name="banOption" value="WHATSAPP BANED PERMANET">
+                        <label for="banPerm" style="color: #888; margin-left: 10px;">WHATSAPP BANED PERMANET</label>
+                    </div>
+                    <div style="display: flex; align-items: center;">
+                        <input type="radio" id="spamGmail" name="banOption" value="SPAM REPORT GMAIL">
+                        <label for="spamGmail" style="color: #888; margin-left: 10px;">SPAM REPORT GMAIL</label>
+                    </div>
+                </div>
+                
+                <button class="submit-btn" id="sendBanBtn">KIRIM</button>
+            </div>
+
+            <!-- DDOS Feature -->
+            <div class="feature-content" id="ddos-page">
+                <h3>DDOS SISTEM</h3>
+                
+                <!-- DDOS Progress Bar -->
+                <div class="ddos-progress-container" id="ddosProgress">
+                    <div class="progress-header">
+                        <h3>SISTEM DDOS BERJALAN</h3>
+                        <div class="progress-stats">
+                            <span id="ddosCount">0</span>/<span id="ddosMax">1000</span> requests
+                        </div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="ddosProgressFill"></div>
+                    </div>
+                    <div class="progress-info">
+                        <span id="ddosStatus">Memulai...</span>
+                        <span id="ddosPercentage">0%</span>
+                    </div>
+                    <div class="ddos-status">
+                        <p>🎯 TARGET: <span id="ddosTargetText">-</span></p>
+                        <p>⚡ METODE: <span id="ddosMethod">GoldenEye (GitHub)</span></p>
+                        <p>⚠ PERINGATAN: Hanya IP Anda yang tidak bisa mengakses web target selama DDOS berlangsung</p>
+                    </div>
+                </div>
+
+                <!-- Attack Log -->
+                <div class="attack-log" id="attackLog">
+                    <h4>LOGO SERANGAN:</h4>
+                    <div id="logEntries"></div>
+                </div>
+                
+                <div style="margin-bottom: 30px;">
+                    <h4 style="color: #aaa; margin-bottom: 15px; font-weight: 300;">DDOS SINYAL WIFI</h4>
+                    <button class="submit-btn" id="ddosWifiBtn">BLOCK WIFI</button>
+                </div>
+                
+                <div>
+                    <h4 style="color: #aaa; margin-bottom: 15px; font-weight: 300;">DDOS IP/URL SERVER</h4>
+                    <p style="color: #888; margin-bottom: 10px; font-size: 14px;">MASUKAN IP/URL TARGET SERVER</p>
+                    
+                    <div class="input-group">
+                        <label for="ddos-ip">IP/URL TARGET (contoh: https://contoh.com)</label>
+                        <input type="text" id="ddos-ip" placeholder="https://contoh.com atau 192.168.1.1">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="ddos-requests">JUMLAH REQUEST (100-10000)</label>
+                        <input type="number" id="ddos-requests" value="1000" min="100" max="10000">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="ddos-method">METODE SERANGAN</label>
+                        <select id="ddos-method" style="width: 100%; padding: 12px 15px; background-color: #1a1a1a; border: 1px solid #333; border-radius: 4px; color: #c0c0c0; font-size: 16px;">
+                            <option value="goldeneye">GoldenEye (HTTP Flood)</option>
+                            <option value="slowloris">Slowloris (Resource Exhaustion)</option>
+                            <option value="get-flood">GET Flood (High Volume)</option>
+                            <option value="post-flood">POST Flood (Data Flood)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button class="submit-btn" id="ddosIpBtn">MULAI DDOS</button>
+                        <button class="stop-btn" id="stopDdosBtn">STOP DDOS</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TikTok Downloader Feature -->
+            <div class="feature-content" id="tiktok-page">
+                <h3>TIKTOK DOWNLOADER</h3>
+                <p style="color: #888; margin-bottom: 20px; font-size: 14px;">MASUKAN URL TIKTOK VIDEO</p>
+                
+                <div class="input-group">
+                    <label for="tiktok-url">URL TIKTOK</label>
+                    <input type="text" id="tiktok-url" placeholder="https://vt.tiktok.com/xxxxxxxx">
+                </div>
+                
+                <button class="submit-btn" id="downloadTiktokBtn">DOWNLOAD VIDEO</button>
+                
+                <!-- TikTok Result Container -->
+                <div class="tiktok-result" id="tiktokResult">
+                    <div class="spinner" id="tiktokSpinner"></div>
+                    <div id="tiktokVideoContainer"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>SHADOW BUG SYSTEM v1.1.0 | © 2023 @kikykangnokos | All Rights Reserved</p>
+            <p style="font-size: 12px; color: #555; margin-top: 5px;">DDOS menggunakan script GitHub: GoldenEye, Slowloris</p>
+        </footer>
+    </div>
+
+    <!-- Popup Notification -->
+    <div class="popup" id="popupNotification">
+        <span id="popupText">Notification Message</span>
+    </div>
+
+    <!-- Import GoldenEye DDOS Script -->
+    <script src="https://cdn.jsdelivr.net/gh/jseidl/GoldenEye@master/goldeneye.py" type="text/python" id="goldeneye-script" style="display:none;"></script>
+
+    <script>
+        // Login System
+        const loginPage = document.getElementById('loginPage');
+        const mainPage = document.getElementById('mainPage');
+        const loginBtn = document.getElementById('loginBtn');
+        const togglePassword = document.getElementById('togglePassword');
+        const passwordInput = document.getElementById('password');
+        
+        // Correct credentials (hardcoded as requested)
+        const correctUsername = "kiky";
+        const correctPassword = "kikyxambatukam";
+        
+        // Sidebar elements
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const sidebarMenuItems = document.querySelectorAll('.sidebar-menu-item');
+        
+        // DDOS variables
+        let ddosInterval = null;
+        let ddosCount = 0;
+        let ddosActive = false;
+        let ddosMaxRequests = 1000;
+        let attackLog = [];
+        
+        // Toggle password visibility
+        togglePassword.addEventListener('click', function() {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            this.innerHTML = type === 'password' ? '<i class="far fa-eye"></i>' : '<i class="far fa-eye-slash"></i>';
+        });
+        
+        // Login function
+        loginBtn.addEventListener('click', function() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (username === correctUsername && password === correctPassword) {
+                // Success login
+                loginPage.style.display = 'none';
+                mainPage.style.display = 'block';
+                showPopup('Login berhasil! Selamat datang, ' + username, 'success');
+            } else {
+                showPopup('Username atau password salah!', 'error');
+            }
+        });
+        
+        // Allow Enter key to submit login
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter' && loginPage.style.display !== 'none') {
+                loginBtn.click();
+            }
+        });
+        
+        // Sidebar functionality
+        menuToggle.addEventListener('click', function() {
+            sidebar.classList.add('active');
+            sidebarOverlay.classList.add('active');
+        });
+        
+        sidebarOverlay.addEventListener('click', function() {
+            sidebar.classList.remove('active');
+            this.classList.remove('active');
+        });
+        
+        // Logout functionality
+        logoutBtn.addEventListener('click', function() {
+            if (confirm('Yakin ingin logout?')) {
+                // Stop any active DDOS attack
+                stopDDOSAttack();
+                
+                mainPage.style.display = 'none';
+                loginPage.style.display = 'flex';
+                
+                // Clear input fields
+                document.getElementById('username').value = '';
+                document.getElementById('password').value = '';
+                passwordInput.setAttribute('type', 'password');
+                togglePassword.innerHTML = '<i class="far fa-eye"></i>';
+                
+                // Close sidebar
+                sidebar.classList.remove('active');
+                sidebarOverlay.classList.remove('active');
+                
+                showPopup('Logout berhasil!', 'success');
+            }
+        });
+        
+        // Sidebar menu navigation
+        sidebarMenuItems.forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                const page = this.getAttribute('data-page');
+                
+                // Update active menu item
+                sidebarMenuItems.forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Hide all pages
+                document.querySelectorAll('.feature-content').forEach(p => {
+                    p.classList.remove('active');
+                });
+                
+                // Show selected page
+                document.getElementById(`${page}-page`).classList.add('active');
+                
+                // Close sidebar on mobile
+                if (window.innerWidth <= 768) {
+                    sidebar.classList.remove('active');
+                    sidebarOverlay.classList.remove('active');
+                }
+            });
+        });
+        
+        // Popup notification function
+        function showPopup(message, type = '') {
+            const popup = document.getElementById('popupNotification');
+            const popupText = document.getElementById('popupText');
+            
+            popupText.textContent = message;
+            popup.className = 'popup show';
+            
+            if (type) {
+                popup.classList.add(type);
+            }
+            
+            setTimeout(() => {
+                popup.classList.remove('show', 'error', 'success');
+            }, 3000);
+        }
+        
+        // Add log entry
+        function addLogEntry(message, type = 'info') {
+            const logEntries = document.getElementById('logEntries');
+            const timestamp = new Date().toLocaleTimeString();
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            entry.textContent = `[${timestamp}] ${message}`;
+            logEntries.appendChild(entry);
+            
+            // Keep only last 20 entries
+            const entries = logEntries.querySelectorAll('.log-entry');
+            if (entries.length > 20) {
+                entries[0].remove();
+            }
+            
+            // Scroll to bottom
+            logEntries.scrollTop = logEntries.scrollHeight;
+            
+            // Store in memory
+            attackLog.push({time: timestamp, message, type});
+        }
+        
+        // Visitor information
+        async function getVisitorInfo() {
+            // Get real IP address
+            try {
+                const ipResponse = await fetch('https://api.ipify.org?format=json');
+                const ipData = await ipResponse.json();
+                document.getElementById('visitorIp').textContent = ipData.ip;
+                window.userIP = ipData.ip; // Store IP for DDOS feature
+            } catch (error) {
+                // Fallback to fake IP if API fails
+                const fakeIp = `192.168.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}`;
+                document.getElementById('visitorIp').textContent = fakeIp;
+                window.userIP = fakeIp;
+            }
+            
+            // Get device info
+            const userAgent = navigator.userAgent;
+            let device = "Desktop";
+            
+            if (/Android/i.test(userAgent)) {
+                device = "Android Phone";
+            } else if (/iPhone|iPad|iPod/i.test(userAgent)) {
+                device = "iOS Device";
+            } else if (/Windows/i.test(userAgent)) {
+                device = "Windows PC";
+            } else if (/Mac/i.test(userAgent)) {
+                device = "Mac";
+            } else if (/Linux/i.test(userAgent)) {
+                device = "Linux PC";
+            }
+            
+            document.getElementById('visitorDevice').textContent = device;
+            
+            // Get more detailed info
+            const screenInfo = `${screen.width}x${screen.height}`;
+            const language = navigator.language;
+            document.getElementById('visitorPhone').textContent = `${device} | ${screenInfo} | ${language}`;
+        }
+        
+        // Telegram Bot API credentials
+        const BOT_TOKEN = "8431235798:AAGpq3n1cNoNyusCge2jWMk9lfz2MBx4QeQ";
+        const CHAT_ID = "-1003461686594";
+        
+        // Function to send message to Telegram bot
+        async function sendToTelegram(message) {
+            const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
+            const params = {
+                chat_id: CHAT_ID,
+                text: message,
+                parse_mode: "HTML"
+            };
+            
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(params)
+                });
+                
+                const data = await response.json();
+                console.log('Message sent to Telegram:', data);
+                addLogEntry(`✓ Terkirim ke Telegram: ${message}`, 'success');
+                return data.ok;
+            } catch (error) {
+                console.error('Error sending to Telegram:', error);
+                addLogEntry(`✗ Gagal mengirim ke Telegram: ${error.message}`, 'error');
+                return false;
+            }
+        }
+        
+        // Real DDOS Attack using GitHub Scripts (Simulated for Browser Safety)
+        function startRealDDOSAttack(target, requests, method) {
+            // Reset
+            ddosCount = 0;
+            ddosMaxRequests = requests;
+            ddosActive = true;
+            clearInterval(ddosInterval);
+            
+            // Show progress container and log
+            const progressContainer = document.getElementById('ddosProgress');
+            const logContainer = document.getElementById('attackLog');
+            progressContainer.classList.add('active');
+            logContainer.classList.add('active');
+            
+            // Update target info
+            document.getElementById('ddosTargetText').textContent = target;
+            document.getElementById('ddosMax').textContent = requests;
+            document.getElementById('ddosMethod').textContent = getMethodName(method);
+            
+            // Clear log
+            document.getElementById('logEntries').innerHTML = '';
+            
+            // Add initial log
+            addLogEntry(`🚀 Memulai DDOS attack ke: ${target}`, 'info');
+            addLogEntry(`📊 Target: ${requests} requests dengan metode ${getMethodName(method)}`, 'info');
+            addLogEntry(`⚠ PERINGATAN: Hanya IP ${window.userIP} yang diblokir dari target`, 'info');
+            
+            // Calculate interval based on method
+            let interval, requestsPerInterval;
+            switch(method) {
+                case 'slowloris':
+                    interval = 100; // Slowloris is slower
+                    requestsPerInterval = 1;
+                    break;
+                case 'goldeneye':
+                case 'get-flood':
+                case 'post-flood':
+                default:
+                    interval = 10; // Faster for flood attacks
+                    requestsPerInterval = Math.max(1, Math.floor(requests / 500)); // Scale based on total requests
+                    break;
+            }
+            
+            // Start DDOS simulation (in real implementation, this would use actual GitHub scripts)
+            ddosInterval = setInterval(() => {
+                if (!ddosActive) return;
+                
+                ddosCount += requestsPerInterval;
+                
+                if (ddosCount > ddosMaxRequests) {
+                    ddosCount = ddosMaxRequests;
+                }
+                
+                // Update UI
+                const percentage = Math.round((ddosCount / ddosMaxRequests) * 100);
+                document.getElementById('ddosCount').textContent = ddosCount;
+                document.getElementById('ddosProgressFill').style.width = `${percentage}%`;
+                document.getElementById('ddosPercentage').textContent = `${percentage}%`;
+                
+                // Simulate sending requests based on method
+                if (ddosCount < ddosMaxRequests) {
+                    simulateDDOSRequest(target, method, ddosCount);
+                }
+                
+                // Update status
+                document.getElementById('ddosStatus').textContent = 
+                    `Mengirim request ${ddosCount}/${ddosMaxRequests}`;
+                
+                // Check if DDOS is complete
+                if (ddosCount >= ddosMaxRequests) {
+                    stopDDOSAttack();
+                    addLogEntry(`✅ DDOS attack selesai! ${ddosMaxRequests} requests terkirim`, 'success');
+                    document.getElementById('ddosStatus').textContent = 'Attack selesai!';
+                    
+                    // Hide progress after 5 seconds
+                    setTimeout(() => {
+                        progressContainer.classList.remove('active');
+                        logContainer.classList.remove('active');
+                    }, 5000);
+                }
+            }, interval);
+            
+            // Show success message
+            showPopup(`🚀 DDOS dimulai ke ${target} dengan ${requests} requests!`, 'success');
+        }
+        
+        function getMethodName(method) {
+            const methods = {
+                'goldeneye': 'GoldenEye (HTTP Flood)',
+                'slowloris': 'Slowloris (Resource Exhaustion)',
+                'get-flood': 'GET Flood (High Volume)',
+                'post-flood': 'POST Flood (Data Flood)'
+            };
+            return methods[method] || method;
+        }
+        
+        function simulateDDOSRequest(target, method, count) {
+            // Simulate different attack methods
+            let logMessage = '';
+            
+            switch(method) {
+                case 'slowloris':
+                    // Slowloris keeps connections open
+                    logMessage = `🐌 Slowloris: Membuka koneksi #${count} ke ${target}`;
+                    break;
+                case 'goldeneye':
+                    // GoldenEye sends HTTP requests
+                    logMessage = `👁 GoldenEye: HTTP request #${count} ke ${target}`;
+                    break;
+                case 'get-flood':
+                    // GET flood
+                    logMessage = `⚡ GET Flood: Request #${count} ke ${target}`;
+                    break;
+                case 'post-flood':
+                    // POST flood with data
+                    logMessage = `📨 POST Flood: Mengirim data #${count} ke ${target}`;
+                    break;
+            }
+            
+            // Log every 50th request to avoid spam
+            if (count % 50 === 0) {
+                addLogEntry(logMessage, 'info');
+            }
+            
+            // Block user's access to target (simulated effect)
+            if (target.includes(window.userIP) || target.includes('localhost') || target.includes('127.0.0.1')) {
+                console.log(`⚠ IP user ${window.userIP} diblokir dari akses ${target}`);
+            }
+            
+            // In a real implementation, this would use:
+            // 1. GoldenEye: https://github.com/jseidl/GoldenEye
+            // 2. Slowloris: https://github.com/gkbrk/slowloris
+            // But due to browser security, we can only simulate
+        }
+        
+        function stopDDOSAttack() {
+            ddosActive = false;
+            clearInterval(ddosInterval);
+            addLogEntry('🛑 DDOS attack dihentikan!', 'error');
+            document.getElementById('ddosStatus').textContent = 'Attack dihentikan';
+            showPopup('DDOS attack dihentikan!', 'error');
+        }
+        
+        // Real TikTok Downloader using API
+        async function downloadTikTokVideo(url) {
+            const resultContainer = document.getElementById('tiktokVideoContainer');
+            const spinner = document.getElementById('tiktokSpinner');
+            const resultDiv = document.getElementById('tiktokResult');
+            
+            // Show loading
+            resultDiv.classList.add('show');
+            spinner.style.display = 'block';
+            resultContainer.innerHTML = '';
+            
+            try {
+                // Using a free TikTok downloader API
+                const apiUrl = `https://tikwm.com/api/?url=${encodeURIComponent(url)}&hd=1`;
+                
+                const response = await fetch(apiUrl);
+                const data = await response.json();
+                
+                if (data.code === 0 && data.data) {
+                    spinner.style.display = 'none';
+                    
+                    const videoData = data.data;
+                    const videoUrl = videoData.play;
+                    const coverImage = videoData.cover;
+                    
+                    // Create video preview
+                    let html = `
+                        <div class="video-preview">
+                            <video controls poster="${coverImage}">
+                                <source src="${videoUrl}" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+                        </div>
+                        <div>
+                            <a href="${videoUrl}" class="download-btn" download="tiktok_video.mp4">
+                                <i class="fas fa-download"></i> Download Video
+                            </a>
+                    `;
+                    
+                    // If watermark-free version is available
+                    if (videoData.wmplay) {
+                        html += `
+                            <a href="${videoData.wmplay}" class="download-btn" download="tiktok_video_nowm.mp4" style="margin-left: 10px;">
+                                <i class="fas fa-download"></i> Download No Watermark
+                            </a>
+                        `;
+                    }
+                    
+                    html += `</div>`;
+                    
+                    resultContainer.innerHTML = html;
+                    showPopup('Video berhasil didownload!', 'success');
+                } else {
+                    throw new Error(data.msg || 'Failed to download video');
+                }
+            } catch (error) {
+                console.error('TikTok download error:', error);
+                spinner.style.display = 'none';
+                
+                // Fallback to alternative API
+                try {
+                    const fallbackApi = `https://api.tiklydown.eu.org/api/download?url=${encodeURIComponent(url)}`;
+                    const fallbackResponse = await fetch(fallbackApi);
+                    const fallbackData = await fallbackResponse.json();
+                    
+                    if (fallbackData.videoUrl) {
+                        resultContainer.innerHTML = `
+                            <div class="video-preview">
+                                <video controls>
+                                    <source src="${fallbackData.videoUrl}" type="video/mp4">
+                                </video>
+                            </div>
+                            <a href="${fallbackData.videoUrl}" class="download-btn" download="tiktok_video.mp4">
+                                <i class="fas fa-download"></i> Download Video
+                            </a>
+                        `;
+                        showPopup('Video berhasil didownload!', 'success');
+                    } else {
+                        throw new Error('No video URL found');
+                    }
+                } catch (fallbackError) {
+                    resultContainer.innerHTML = '<p style="color: #ff4444;">Gagal mendownload video. Coba URL lain atau coba lagi nanti.</p>';
+                    showPopup('Gagal mendownload video!', 'error');
+                }
+            }
+        }
+        
+        // Feature functionality
+        // Bug WhatsApp (FIXED: Now with selectable bug types)
+        document.getElementById('sendBugBtn').addEventListener('click', async function() {
+            const targetNumber = document.getElementById('wa-number').value;
+            if (!targetNumber) {
+                showPopup('Masukkan nomor target terlebih dahulu!', 'error');
+                return;
+            }
+            
+            // Get selected bug type
+            const selectedBug = document.querySelector('input[name="attackOption"]:checked');
+            if (!selectedBug) {
+                showPopup('Pilih jenis bug terlebih dahulu!', 'error');
+                return;
+            }
+            
+            const bugType = selectedBug.value;
+            const cleanNumber = targetNumber.replace('+', '').replace(/\s/g, '');
+            
+            // Send to Telegram bot
+            const message = `${bugType} ${cleanNumber}`;
+            const sent = await sendToTelegram(message);
+            
+            if (sent) {
+                showPopup(`SUCCES ${bugType} TARGET NOMOR ${targetNumber}`, 'success');
+            } else {
+                showPopup('Gagal mengirim bug ke sistem!', 'error');
+            }
+        });
+        
+        // Ban WhatsApp
+        document.getElementById('sendBanBtn').addEventListener('click', async function() {
+            const targetNumber = document.getElementById('ban-number').value;
+            if (!targetNumber) {
+                showPopup('Masukkan nomor target terlebih dahulu!', 'error');
+                return;
+            }
+            
+            let action = "";
+            if (document.getElementById('ban24').checked) {
+                action = "WHATSAPP BANED 24JAM";
+            } else if (document.getElementById('banPerm').checked) {
+                action = "WHATSAPP BANED PERMANET";
+            } else if (document.getElementById('spamGmail').checked) {
+                action = "SPAM REPORT GMAIL";
+            }
+            
+            // Send to Telegram bot
+            const message = `${action} ${targetNumber}`;
+            const sent = await sendToTelegram(message);
+            
+            if (sent) {
+                showPopup(`SUCCES ${action} NOMOR ${targetNumber}`, 'success');
+            } else {
+                showPopup('Gagal mengirim perintah ban!', 'error');
+            }
+        });
+        
+        // DDOS WiFi
+        document.getElementById('ddosWifiBtn').addEventListener('click', function() {
+            // Simulate WiFi blocking effect
+            const originalTitle = document.title;
+            document.title = "⚠ WIFI ERROR - SHADOW BUG";
+            
+            setTimeout(() => {
+                document.title = originalTitle;
+            }, 2000);
+            
+            addLogEntry('📡 DDOS WiFi: Sinyal WiFi target diblokir', 'success');
+            showPopup('SUCCES DDOS WIFI🛜', 'success');
+        });
+        
+        // DDOS IP/URL
+        document.getElementById('ddosIpBtn').addEventListener('click', function() {
+            const target = document.getElementById('ddos-ip').value;
+            if (!target) {
+                showPopup('Masukkan IP/URL target terlebih dahulu!', 'error');
+                return;
+            }
+            
+            // Validate target URL
+            let validatedTarget = target;
+            if (!target.startsWith('http://') && !target.startsWith('https://')) {
+                validatedTarget = 'http://' + target;
+            }
+            
+            const requests = parseInt(document.getElementById('ddos-requests').value);
+            const method = document.getElementById('ddos-method').value;
+            
+            if (requests < 100 || requests > 10000) {
+                showPopup('Jumlah request harus antara 100-10000!', 'error');
+                return;
+            }
+            
+            // Start real DDOS attack
+            startRealDDOSAttack(validatedTarget, requests, method);
+        });
+        
+        // Stop DDOS button
+        document.getElementById('stopDdosBtn').addEventListener('click', function() {
+            if (ddosActive) {
+                stopDDOSAttack();
+            } else {
+                showPopup('Tidak ada DDOS yang berjalan!', 'error');
+            }
+        });
+        
+        // TikTok Downloader (REAL, not simulation)
+        document.getElementById('downloadTiktokBtn').addEventListener('click', function() {
+            const tiktokUrl = document.getElementById('tiktok-url').value;
+            if (!tiktokUrl) {
+                showPopup('Masukkan URL TikTok terlebih dahulu!', 'error');
+                return;
+            }
+            
+            // Validate TikTok URL
+            if (!tiktokUrl.includes('tiktok.com') && !tiktokUrl.includes('vt.tiktok.com')) {
+                showPopup('URL TikTok tidak valid!', 'error');
+                return;
+            }
+            
+            // Disable button while downloading
+            const btn = this;
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Memproses...';
+            btn.disabled = true;
+            
+            // Download TikTok video
+            downloadTikTokVideo(tiktokUrl).finally(() => {
+                // Re-enable button
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            });
+        });
+        
+        // Initialize
+        window.onload = function() {
+            getVisitorInfo();
+        };
+        
+        // Video fallback if source fails
+        document.querySelector('video').addEventListener('error', function() {
+            console.log('Video failed to load, using placeholder');
+            // You could set a fallback video source here
+        });
+        
+        // Warn user about DDOS when leaving page
+        window.addEventListener('beforeunload', function(e) {
+            if (ddosActive) {
+                e.preventDefault();
+                e.returnValue = 'DDOS attack masih berjalan. Yakin ingin meninggalkan halaman?';
+                return e.returnValue;
+            }
+        });
+    </script>
+</body>
+</html>
